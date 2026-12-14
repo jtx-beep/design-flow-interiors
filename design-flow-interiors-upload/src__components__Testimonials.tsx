@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { testimonials } from "@/lib/content";
 
 const n = testimonials.length;
@@ -15,8 +15,8 @@ const floaters: [number, number, number, number, boolean][] = [
 export function Testimonials() {
   const [i, setI] = useState(0);
   const [inView, setInView] = useState(false);
-  const [playing, setPlaying] = useState(true);
-  const [held, setHeld] = useState(false); // paused while hovered or focused
+  const [playing, setPlaying] = useState(true); // off for people who ask for reduced motion
+  const [held, setHeld] = useState(false); // paused while the review is held, hovered or focused
   const reduce = useRef(false);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -30,10 +30,10 @@ export function Testimonials() {
 
   const go = useCallback((d: number) => setI((v) => (v + d + n) % n), []);
 
-  // moves on by itself every 8 seconds while visible, unless paused
+  // moves on by itself every 3 seconds while visible, unless the review is held
   useEffect(() => {
     if (!playing || held || !inView) return;
-    const t = setInterval(() => go(1), 8000);
+    const t = setInterval(() => go(1), 3000);
     return () => clearInterval(t);
   }, [playing, held, inView, go]);
 
@@ -42,7 +42,6 @@ export function Testimonials() {
 
   return (
     <section ref={sectionRef} aria-labelledby="words-title" className="relative overflow-hidden bg-espresso text-ivory"
-      onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); }}>
 
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -61,9 +60,6 @@ export function Testimonials() {
           <div className="mt-10 flex items-center gap-3">
             <button type="button" onClick={() => go(-1)} aria-label="Previous testimonial" className={round}><ArrowLeft size={20} aria-hidden="true" /></button>
             <button type="button" onClick={() => go(1)} aria-label="Next testimonial" className={round}><ArrowRight size={20} aria-hidden="true" /></button>
-            <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause testimonials" : "Play testimonials"} className={`${round} ml-2 border-transparent text-ivory/70`}>
-              {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
-            </button>
           </div>
           <div className="mt-6 flex gap-2">
             {testimonials.map((_, k) => (
@@ -77,7 +73,14 @@ export function Testimonials() {
 
         <div aria-live={playing ? "off" : "polite"} className="flex min-h-[24rem] flex-col justify-center sm:min-h-[26rem]">
           {/* The bubble itself stays still; only the background bubbles move. */}
-          <figure>
+          {/* Press and hold (or hover with a mouse) to stop it moving on. */}
+          <figure className="select-none [-webkit-touch-callout:none]"
+            onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
+            onPointerDown={() => setHeld(true)}
+            onPointerUp={(e) => e.pointerType !== "mouse" && setHeld(false)}
+            onPointerLeave={() => setHeld(false)}
+            onPointerCancel={() => setHeld(false)}
+            onContextMenu={(e) => e.preventDefault()}>
               <div>
                 <blockquote className="relative rounded-[36px] rounded-bl-md bg-ivory px-7 py-9 text-espresso shadow-[0_40px_80px_-40px_rgba(0,0,0,0.6)] sm:px-12 sm:py-12">
                   <svg viewBox="0 0 40 30" className="h-7 w-9 text-brass" aria-hidden="true">
