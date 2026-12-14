@@ -14,7 +14,6 @@ const floaters: [number, number, number, number, boolean][] = [
 
 export function Testimonials() {
   const [i, setI] = useState(0);
-  const [typing, setTyping] = useState(true);
   const [inView, setInView] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [held, setHeld] = useState(false); // paused while hovered or focused
@@ -29,17 +28,7 @@ export function Testimonials() {
     return () => io.disconnect();
   }, []);
 
-  const go = useCallback((d: number) => {
-    setTyping(true);
-    setI((v) => (v + d + n) % n);
-  }, []);
-
-  // "typing…" shows briefly before each bubble pops in
-  useEffect(() => {
-    if (!typing || !inView) return;
-    const t = setTimeout(() => setTyping(false), reduce.current ? 0 : 900);
-    return () => clearTimeout(t);
-  }, [typing, inView, i]);
+  const go = useCallback((d: number) => setI((v) => (v + d + n) % n), []);
 
   // moves on by itself every 8 seconds while visible, unless paused
   useEffect(() => {
@@ -87,14 +76,9 @@ export function Testimonials() {
         </div>
 
         <div aria-live={playing ? "off" : "polite"} className="flex min-h-[24rem] flex-col justify-center sm:min-h-[26rem]">
-          {typing ? (
-            <div className="bubble-pop relative inline-flex w-fit items-center gap-2 rounded-[28px] rounded-bl-md bg-ivory px-7 py-6" aria-hidden="true">
-              {[0, 1, 2].map((d) => <span key={d} className="typing-dot block size-2.5 rounded-full bg-walnut" style={{ animationDelay: `${d * 160}ms` }} />)}
-              <Tail />
-            </div>
-          ) : (
-            <figure key={i} className="bubble-pop">
-              <div className="bubble-float">
+          {/* The bubble itself stays still; only the background bubbles move. */}
+          <figure>
+              <div>
                 <blockquote className="relative rounded-[36px] rounded-bl-md bg-ivory px-7 py-9 text-espresso shadow-[0_40px_80px_-40px_rgba(0,0,0,0.6)] sm:px-12 sm:py-12">
                   <svg viewBox="0 0 40 30" className="h-7 w-9 text-brass" aria-hidden="true">
                     <path fill="currentColor" d="M0 30V18C0 7 6 1 16 0l1 4C11 6 8 10 8 15h8v15H0Zm23 0V18c0-11 6-17 16-18l1 4c-6 2-9 6-9 11h8v15H23Z" />
@@ -112,7 +96,6 @@ export function Testimonials() {
                 <span className="ml-auto text-sm text-ivory/55">{i + 1} of {n}</span>
               </figcaption>
             </figure>
-          )}
         </div>
       </div>
     </section>
